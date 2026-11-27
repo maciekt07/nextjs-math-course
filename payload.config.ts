@@ -220,6 +220,7 @@ export default buildConfig({
     }),
 
     // needs to be last plugin
+    // https://github.com/GeorgeHulpoi/payload-totp#basic-usage
     payloadTotp({
       collection: "users",
       forceSetup: false,

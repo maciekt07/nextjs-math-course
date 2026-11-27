@@ -84,10 +84,27 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="pt-6 border-t border-foreground/10">
+        <div className="pt-6 border-t border-foreground/10 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-center text-xs text-foreground/50">
             © {new Date().getFullYear()} {APP_NAME}. All rights reserved.
           </p>
+          <nav
+            aria-label="Legal"
+            className="flex flex-wrap justify-center gap-4 text-xs text-foreground/60"
+          >
+            <Link
+              href="/legal/privacy-policy"
+              className="hover:text-primary transition-colors"
+            >
+              Privacy Policy
+            </Link>
+            <Link
+              href="/legal/terms-of-service"
+              className="hover:text-primary transition-colors"
+            >
+              Terms of Service
+            </Link>
+          </nav>
         </div>
       </div>
     </footer>

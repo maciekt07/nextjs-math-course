@@ -33,6 +33,8 @@ type PublicMetadataInput = PageTitleInput & {
   path?: string;
   images?: SeoImage[];
   type?: "website" | "article";
+  publishedTime?: string;
+  modifiedTime?: string;
   robots?: Metadata["robots"];
 };
 
@@ -162,12 +164,22 @@ export function buildPublicMetadata({
   path = "/",
   images,
   type = "website",
+  publishedTime,
+  modifiedTime,
   robots = INDEXABLE_ROBOTS,
 }: PublicMetadataInput): Metadata {
   const resolvedTitle = resolveTitle({ title, absoluteTitle });
   const resolvedDescription = resolveDescription(description);
   const resolvedImages = resolveImages(images) ?? getDefaultSocialImages();
   const canonicalUrl = absoluteUrl(path);
+  const openGraph = {
+    url: canonicalUrl,
+    siteName: APP_NAME,
+    locale: SITE_LOCALE,
+    title: resolvedTitle.socialTitle,
+    description: resolvedDescription,
+    images: resolvedImages,
+  };
 
   return {
     ...(resolvedTitle.metadataTitle
@@ -179,15 +191,15 @@ export function buildPublicMetadata({
     alternates: {
       canonical: canonicalUrl,
     },
-    openGraph: {
-      type,
-      url: canonicalUrl,
-      siteName: APP_NAME,
-      locale: SITE_LOCALE,
-      title: resolvedTitle.socialTitle,
-      description: resolvedDescription,
-      images: resolvedImages,
-    },
+    openGraph:
+      type === "article"
+        ? {
+            type,
+            ...openGraph,
+            publishedTime,
+            modifiedTime,
+          }
+        : { type, ...openGraph },
     twitter: {
       card: "summary_large_image",
       title: resolvedTitle.socialTitle,

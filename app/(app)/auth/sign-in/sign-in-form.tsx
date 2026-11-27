@@ -22,6 +22,7 @@ import { Separator } from "@/components/ui/separator";
 import { useMounted } from "@/hooks/use-mounted";
 import { authClient } from "@/lib/auth/auth-client";
 import { type SignInSchema, signInSchema } from "@/lib/auth/auth-validation";
+import { AuthLegalNotice } from "../_components/auth-legal-notice";
 import { GoogleAuthButton } from "../_components/google-auth-button";
 import { LastUsedBadge } from "../_components/last-used-badge";
 import { PasskeyAuthButton } from "../_components/passkey-auth-button";
@@ -147,11 +148,13 @@ export function SignInForm({ returnTo }: { returnTo?: string }) {
           type="submit"
           size="lg"
           disabled={isSubmitting}
-          className="w-full my-2 cursor-pointer"
+          className="w-full cursor-pointer"
         >
           <LoadingSwap isLoading={isSubmitting}>Sign In</LoadingSwap>
         </Button>
       </form>
+
+      <AuthLegalNotice />
     </Form>
   );
 }

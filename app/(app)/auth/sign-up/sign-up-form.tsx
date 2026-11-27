@@ -26,6 +26,7 @@ import {
   type SignUpSchema,
   signUpSchema,
 } from "@/lib/auth/auth-validation";
+import { AuthLegalNotice } from "../_components/auth-legal-notice";
 import { GoogleAuthButton } from "../_components/google-auth-button";
 
 export function SignUpForm({ returnTo }: { returnTo?: string }) {
@@ -180,6 +181,8 @@ export function SignUpForm({ returnTo }: { returnTo?: string }) {
           </Button>
         </div>
       </form>
+
+      <AuthLegalNotice />
     </Form>
   );
 }
