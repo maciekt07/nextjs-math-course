@@ -160,9 +160,6 @@ importers:
       drizzle-orm:
         specifier: ^0.45.1
         version: 0.45.1(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(@upstash/redis@1.37.0)(kysely@0.28.12)(pg@8.20.0)
-      graphql:
-        specifier: ^16.13.2
-        version: 16.13.2
       jiti:
         specifier: ^2.6.1
         version: 2.6.1
