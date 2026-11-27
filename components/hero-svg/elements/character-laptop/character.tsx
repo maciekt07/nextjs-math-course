@@ -2,10 +2,12 @@ import {
   motion,
   type SpringOptions,
   useMotionValue,
+  useReducedMotion,
   useSpring,
 } from "motion/react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { heroAnimation } from "../../constants";
+import { useHeroIntro } from "../../use-hero-intro";
 
 const EYE_CONFIG = {
   maxOffset: 1.7,
@@ -16,44 +18,120 @@ const EYE_CONFIG = {
 };
 
 export default function Character() {
-  const raw = {
-    x: useMotionValue<number>(0),
-    y: useMotionValue<number>(0),
-  };
+  const characterRef = useRef<SVGGElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const rawX = useMotionValue<number>(0);
+  const rawY = useMotionValue<number>(0);
 
   const eyeOffset = {
-    x: useSpring(raw.x, EYE_CONFIG.spring),
-    y: useSpring(raw.y, EYE_CONFIG.spring),
+    x: useSpring(rawX, EYE_CONFIG.spring),
+    y: useSpring(rawY, EYE_CONFIG.spring),
   };
 
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent): void => {
-      const cx = window.innerWidth / 2;
-      const cy = window.innerHeight / 2;
-      const nx = (e.clientX - cx) / (window.innerWidth / 2);
-      const ny = (e.clientY - cy) / (window.innerHeight / 2);
+  const intro = useHeroIntro({
+    initial: { scale: 0.5, opacity: 0 },
+    animate: { scale: 1, opacity: 1 },
+    transition: {
+      delay: heroAnimation.characterDetails.delay,
+      type: "spring",
+      stiffness: 200,
+      damping: 12,
+      mass: 0.8,
+    },
+  });
 
-      raw.x.set(nx * EYE_CONFIG.maxOffset);
-      raw.y.set(ny * EYE_CONFIG.maxOffset);
+  useEffect(() => {
+    // Skip pointer tracking entirely for users who don't want motion.
+    if (prefersReducedMotion) {
+      return;
+    }
+
+    // Observe the whole scene so tracking pauses while the hero is offscreen.
+    const target = characterRef.current?.ownerSVGElement;
+    if (!target) {
+      return;
+    }
+
+    let frame = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+    let viewportWidth = window.innerWidth;
+    let viewportHeight = window.innerHeight;
+
+    // Coalesce all pointer samples into a single motion-value update per frame.
+    const flush = () => {
+      frame = 0;
+      rawX.set(
+        ((pointerX - viewportWidth / 2) / (viewportWidth / 2)) *
+          EYE_CONFIG.maxOffset,
+      );
+      rawY.set(
+        ((pointerY - viewportHeight / 2) / (viewportHeight / 2)) *
+          EYE_CONFIG.maxOffset,
+      );
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, [raw.x, raw.y]);
+    const handlePointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") {
+        return;
+      }
+
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+
+      if (!frame) {
+        frame = requestAnimationFrame(flush);
+      }
+    };
+
+    const handleResize = () => {
+      viewportWidth = window.innerWidth;
+      viewportHeight = window.innerHeight;
+    };
+
+    const start = () => {
+      window.addEventListener("pointermove", handlePointerMove, {
+        passive: true,
+      });
+    };
+
+    const stop = () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    };
+
+    let isVisible = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry || entry.isIntersecting === isVisible) {
+        return;
+      }
+      isVisible = entry.isIntersecting;
+      if (isVisible) {
+        start();
+      } else {
+        stop();
+      }
+    });
+
+    observer.observe(target);
+    window.addEventListener("resize", handleResize, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      stop();
+      window.removeEventListener("resize", handleResize);
+    };
+  }, [prefersReducedMotion, rawX, rawY]);
 
   return (
     <motion.g
+      ref={characterRef}
       id="Character"
       //FIXME: scale svg animation is broken on firefox
-      initial={{ scale: 0.5, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      transition={{
-        delay: heroAnimation.characterDetails.delay,
-        type: "spring",
-        stiffness: 200,
-        damping: 12,
-        mass: 0.8,
-      }}
+      {...intro}
     >
       <path
         id="Vector_106"
@@ -123,13 +201,17 @@ export default function Character() {
         />
         <motion.g
           id="eyebrows"
-          initial={{ y: 0 }}
-          animate={{ y: [0, 4, -2, 0] }}
-          transition={{
-            delay: heroAnimation.characterEyebrows.delay,
-            duration: 1,
-            ease: [0.42, 0, 0.58, 1],
-          }}
+          initial={prefersReducedMotion ? false : { y: 0 }}
+          animate={prefersReducedMotion ? undefined : { y: [0, 4, -2, 0] }}
+          transition={
+            prefersReducedMotion
+              ? undefined
+              : {
+                  delay: heroAnimation.characterEyebrows.delay,
+                  duration: 1,
+                  ease: [0.42, 0, 0.58, 1],
+                }
+          }
         >
           {/* RIGHT EYEBROW */}
           <path
@@ -156,13 +238,17 @@ export default function Character() {
         <motion.g style={{ x: eyeOffset.x, y: eyeOffset.y }}>
           <motion.g
             id="eye"
-            initial={{ scaleY: 1 }}
-            animate={{ scaleY: [1, 0.1, 1] }}
-            transition={{
-              delay: heroAnimation.characterRightEye.delay,
-              duration: 0.25,
-              ease: "easeInOut",
-            }}
+            initial={prefersReducedMotion ? false : { scaleY: 1 }}
+            animate={prefersReducedMotion ? undefined : { scaleY: [1, 0.1, 1] }}
+            transition={
+              prefersReducedMotion
+                ? undefined
+                : {
+                    delay: heroAnimation.characterRightEye.delay,
+                    duration: 0.25,
+                    ease: "easeInOut",
+                  }
+            }
           >
             <path
               id="Vector_117"
@@ -215,14 +301,18 @@ export default function Character() {
         />
       </g>
       <motion.g
-        initial={{ opacity: 0, scale: 0.3 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{
-          duration: 0.6,
-          delay: heroAnimation.characterGlasses.delay,
-          type: "spring",
-          bounce: 0.3,
-        }}
+        initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.3 }}
+        animate={prefersReducedMotion ? undefined : { opacity: 1, scale: 1 }}
+        transition={
+          prefersReducedMotion
+            ? undefined
+            : {
+                duration: 0.6,
+                delay: heroAnimation.characterGlasses.delay,
+                type: "spring",
+                bounce: 0.3,
+              }
+        }
         id="glasses"
       >
         <path

@@ -193,16 +193,26 @@ export default function FeedbackWidget({
               height: selectedReaction || isSubmitted ? "auto" : 0,
               marginTop: selectedReaction || isSubmitted ? 12 : 0,
             }}
-            transition={{ duration: 0.35, ease: "easeInOut" }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0 }
+                : { duration: 0.35, ease: "easeInOut" }
+            }
           >
             <AnimatePresence mode="wait">
               {selectedReaction && !isSubmitted && (
                 <motion.div
                   key="form"
-                  initial={{ opacity: 0, y: -10 }}
+                  initial={
+                    prefersReducedMotion ? false : { opacity: 0, y: -10 }
+                  }
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.25 }}
+                  exit={
+                    prefersReducedMotion ? undefined : { opacity: 0, y: -10 }
+                  }
+                  transition={
+                    prefersReducedMotion ? { duration: 0 } : { duration: 0.25 }
+                  }
                   className="w-full"
                 >
                   <Textarea
@@ -246,21 +256,33 @@ export default function FeedbackWidget({
               {isSubmitted && selectedReaction && (
                 <motion.div
                   key="success"
-                  initial={{ opacity: 0, scale: 0.9 }}
+                  initial={
+                    prefersReducedMotion ? false : { opacity: 0, scale: 0.9 }
+                  }
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  transition={{ duration: 0.25 }}
+                  exit={
+                    prefersReducedMotion
+                      ? undefined
+                      : { opacity: 0, scale: 0.9 }
+                  }
+                  transition={
+                    prefersReducedMotion ? { duration: 0 } : { duration: 0.25 }
+                  }
                   className="flex w-full flex-col items-center gap-3 py-4"
                 >
                   <motion.div
-                    initial={{ scale: 0 }}
+                    initial={prefersReducedMotion ? false : { scale: 0 }}
                     animate={{ scale: 1 }}
-                    transition={{
-                      type: "spring",
-                      stiffness: 400,
-                      damping: 20,
-                      delay: 0.1,
-                    }}
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : {
+                            type: "spring",
+                            stiffness: 400,
+                            damping: 20,
+                            delay: 0.1,
+                          }
+                    }
                     className="mx-auto flex items-center justify-center rounded-full bg-green-600/10 p-4"
                   >
                     <Check

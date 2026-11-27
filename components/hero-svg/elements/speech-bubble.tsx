@@ -1,23 +1,39 @@
 import { motion } from "motion/react";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { heroAnimation } from "../constants";
+import { useHeroIntro } from "../use-hero-intro";
 
 export default function SpeechBubble() {
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const intro = useHeroIntro({
+    initial: prefersReducedMotion
+      ? { opacity: 1, scale: 1, rotate: 0 }
+      : { opacity: 0, scale: 0, rotate: -20 },
+    animate: prefersReducedMotion
+      ? { opacity: 1, scale: 1, rotate: 0 }
+      : { opacity: 1, scale: [0, 1.2, 1], rotate: 0 },
+    transition: {
+      delay: heroAnimation.speechBubble.delay,
+      duration: 0.6,
+      times: [0, 0.6, 1],
+    },
+  });
+
   return (
-    <motion.g
-      id="Speech-Bubble"
-      initial={{ opacity: 0, scale: 0, rotate: -20, filter: "blur(8px)" }}
-      animate={{ opacity: 1, scale: [0, 1.2, 1], rotate: 0, filter: "none" }}
-      transition={{
-        delay: heroAnimation.speechBubble.delay,
-        duration: 0.6,
-        times: [0, 0.6, 1],
-      }}
-    >
+    <motion.g id="Speech-Bubble" {...intro}>
       <g id="freepik--speech-bubble--inject-14_2">
         <motion.g
           id="freepik--speech-bubble--inject-14_3"
-          animate={{ scale: [1, 1.08, 1], rotate: [0, 2, -2, 0] }}
-          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+          animate={
+            prefersReducedMotion
+              ? { scale: 1, rotate: 0 }
+              : { scale: [1, 1.08, 1], rotate: [0, 2, -2, 0] }
+          }
+          transition={
+            prefersReducedMotion
+              ? { duration: 0 }
+              : { duration: 2, repeat: Infinity, ease: "easeInOut" }
+          }
         >
           <path
             id="freepik--speech-bubble--inject-14_4"

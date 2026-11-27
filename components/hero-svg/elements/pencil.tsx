@@ -1,19 +1,21 @@
 import { motion } from "motion/react";
 import { heroAnimation } from "../constants";
+import { useHeroIntro } from "../use-hero-intro";
 
 export default function Pencil() {
+  const intro = useHeroIntro({
+    initial: { opacity: 0, x: 100, y: 100 },
+    animate: { opacity: 1, x: 0, y: 0 },
+    transition: {
+      delay: heroAnimation.pencil.delay,
+      duration: 1,
+      type: "spring",
+      stiffness: 80,
+    },
+  });
+
   return (
-    <motion.g
-      id="Pencil"
-      initial={{ opacity: 0, x: 100, y: 100 }}
-      animate={{ opacity: 1, x: 0, y: 0 }}
-      transition={{
-        delay: heroAnimation.pencil.delay,
-        duration: 1,
-        type: "spring",
-        stiffness: 80,
-      }}
-    >
+    <motion.g id="Pencil" {...intro}>
       <g id="freepik--pencil--inject-14">
         <path
           id="freepik--shadow--inject-14_2"

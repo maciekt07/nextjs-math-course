@@ -1,21 +1,23 @@
 import { motion } from "motion/react";
 import { heroAnimation } from "../../constants";
+import { useHeroIntro } from "../../use-hero-intro";
 import Character from "./character";
 import VideoBar from "./video-bar";
 
 export default function CharacterLaptop() {
+  const intro = useHeroIntro({
+    initial: { opacity: 0, scale: 0.3 },
+    animate: { opacity: 1, scale: 1 },
+    transition: {
+      duration: 1,
+      delay: heroAnimation.laptop.delay,
+      type: "spring",
+      stiffness: 100,
+    },
+  });
+
   return (
-    <motion.g
-      initial={{ opacity: 0, scale: 0.3 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{
-        duration: 1,
-        delay: heroAnimation.laptop.delay,
-        type: "spring",
-        stiffness: 100,
-      }}
-      id="Character-Laptop"
-    >
+    <motion.g {...intro} id="Character-Laptop">
       <g id="Laptop">
         {/* FRONT */}
         <path

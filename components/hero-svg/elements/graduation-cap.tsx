@@ -1,32 +1,46 @@
 import { motion } from "motion/react";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { heroAnimation } from "../constants";
+import { useHeroIntro } from "../use-hero-intro";
 
 export default function GraduationCap() {
-  return (
-    <motion.g
-      id="Graduation-Cap"
-      initial={{ opacity: 0, y: -150, rotate: -45 }}
-      animate={{ opacity: 1, y: 0, rotate: 0 }}
-      transition={{
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const intro = useHeroIntro({
+    initial: { opacity: 0, y: -150, rotate: -45 },
+    animate: { opacity: 1, y: 0, rotate: 0 },
+    transition: {
+      default: {
         delay: heroAnimation.graduationCap.delay,
-        duration: 1.2,
         type: "spring",
         stiffness: 150,
         damping: 8,
-      }}
-    >
+      },
+      opacity: {
+        delay: heroAnimation.graduationCap.delay,
+        duration: 0.35,
+        ease: "easeOut",
+      },
+    },
+  });
+
+  return (
+    <motion.g id="Graduation-Cap" {...intro}>
       <motion.g
         id="freepik--graduation-cap--inject-14_2"
-        whileHover={{
-          y: -8,
-          rotate: -6,
-          scale: 1.05,
-          transition: {
-            type: "spring",
-            stiffness: 300,
-            damping: 12,
-          },
-        }}
+        whileHover={
+          prefersReducedMotion
+            ? undefined
+            : {
+                y: -8,
+                rotate: -6,
+                scale: 1.05,
+                transition: {
+                  type: "spring",
+                  stiffness: 300,
+                  damping: 12,
+                },
+              }
+        }
       >
         <path
           id="Vector_50"
@@ -78,14 +92,16 @@ export default function GraduationCap() {
         />
         <motion.g
           style={{ originX: 0.5, originY: 0 }}
-          animate={{
-            rotate: [0, 6, -6, 4, -4, 0],
-          }}
-          transition={{
-            duration: 2.5,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
+          animate={
+            prefersReducedMotion
+              ? { rotate: 0 }
+              : { rotate: [0, 6, -6, 4, -4, 0] }
+          }
+          transition={
+            prefersReducedMotion
+              ? { duration: 0 }
+              : { duration: 2.5, repeat: Infinity, ease: "easeInOut" }
+          }
         >
           <path
             id="Vector_59"

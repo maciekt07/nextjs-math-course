@@ -1,19 +1,21 @@
 import { motion } from "motion/react";
 import { heroAnimation } from "../constants";
+import { useHeroIntro } from "../use-hero-intro";
 
 export default function GradCapBooks() {
+  const intro = useHeroIntro({
+    initial: { opacity: 0, y: 100 },
+    animate: { opacity: 1, y: 0 },
+    transition: {
+      delay: heroAnimation.gradCapBooks.delay,
+      duration: 0.8,
+      type: "spring",
+      stiffness: 100,
+    },
+  });
+
   return (
-    <motion.g
-      id="Graduation-Cap-Books"
-      initial={{ opacity: 0, y: 100 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{
-        delay: heroAnimation.gradCapBooks.delay,
-        duration: 0.8,
-        type: "spring",
-        stiffness: 100,
-      }}
-    >
+    <motion.g id="Graduation-Cap-Books" {...intro}>
       {/* SHADOW */}
       <g id="Graduation-Cap-Books-Shadow">
         <path

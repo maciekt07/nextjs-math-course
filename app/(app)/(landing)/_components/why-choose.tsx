@@ -3,6 +3,7 @@
 import { motion, useInView } from "motion/react";
 import { useRef } from "react";
 import { Check } from "@/components/animate-ui/icons/check";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { APP_NAME } from "@/lib/constants/site";
 
 type Reason = {
@@ -55,32 +56,59 @@ export function WhyChoose() {
 function WhyChooseCard({ reason, idx }: { reason: Reason; idx: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 24 }}
-      animate={isInView ? { opacity: 1, y: 0 } : {}}
-      transition={{
-        duration: 0.6,
-        ease: [0.22, 1, 0.36, 1],
-        delay: idx * 0.16,
-      }}
+      initial={
+        prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }
+      }
+      animate={
+        prefersReducedMotion
+          ? { opacity: 1, y: 0 }
+          : isInView
+            ? { opacity: 1, y: 0 }
+            : {}
+      }
+      transition={
+        prefersReducedMotion
+          ? { duration: 0 }
+          : {
+              duration: 0.6,
+              ease: [0.22, 1, 0.36, 1],
+              delay: idx * 0.16,
+            }
+      }
       className="space-y-3"
     >
       <div className="flex gap-3">
         <motion.div
-          initial={{ scale: 0.6, opacity: 0 }}
-          animate={isInView ? { scale: 1, opacity: 1 } : {}}
-          transition={{
-            type: "spring",
-            stiffness: 300,
-            damping: 20,
-            delay: idx * 0.15 + 0.2,
-          }}
+          initial={
+            prefersReducedMotion
+              ? { scale: 1, opacity: 1 }
+              : { scale: 0.6, opacity: 0 }
+          }
+          animate={
+            prefersReducedMotion
+              ? { scale: 1, opacity: 1 }
+              : isInView
+                ? { scale: 1, opacity: 1 }
+                : {}
+          }
+          transition={
+            prefersReducedMotion
+              ? { duration: 0 }
+              : {
+                  type: "spring",
+                  stiffness: 300,
+                  damping: 20,
+                  delay: idx * 0.15 + 0.2,
+                }
+          }
         >
           <Check
-            animate={isInView}
+            animate={prefersReducedMotion ? false : isInView}
             className="size-6 flex-shrink-0 text-primary mt-0.5"
           />
         </motion.div>

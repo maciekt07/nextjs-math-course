@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  type HTMLMotionProps,
-  motion,
-  useInView,
-  useReducedMotion,
-} from "motion/react";
+import { type HTMLMotionProps, motion, useInView } from "motion/react";
 import { useRef } from "react";
 import {
   Accordion,
@@ -13,6 +8,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { LIMITS } from "@/lib/constants/limits";
 
 const faqs: { question: string; answer: string }[] = [
@@ -40,7 +36,7 @@ const faqs: { question: string; answer: string }[] = [
 export function FAQ() {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   const accordionContentMotionProps: HTMLMotionProps<"div"> =
     prefersReducedMotion
@@ -71,13 +67,27 @@ export function FAQ() {
           <motion.div
             // biome-ignore lint/suspicious/noArrayIndexKey: safe
             key={i}
-            initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{
-              duration: 0.6,
-              delay: i * 0.16,
-              ease: [0.22, 1, 0.36, 1],
-            }}
+            initial={
+              prefersReducedMotion
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 20 }
+            }
+            animate={
+              prefersReducedMotion
+                ? { opacity: 1, y: 0 }
+                : isInView
+                  ? { opacity: 1, y: 0 }
+                  : {}
+            }
+            transition={
+              prefersReducedMotion
+                ? { duration: 0 }
+                : {
+                    duration: 0.6,
+                    delay: i * 0.16,
+                    ease: [0.22, 1, 0.36, 1],
+                  }
+            }
           >
             <AccordionItem
               value={`item-${i}`}

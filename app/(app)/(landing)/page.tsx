@@ -120,7 +120,9 @@ export default async function Home() {
                 </div>
               </div>
             </div>
-            <HeroImage className="h-[450px] -my-8 rounded-2xl sm:h-128 lg:h-150 max-w-md lg:max-w-none mx-auto order-3 lg:order-2" />
+            <div className="flex flex-col items-center order-3 lg:order-2 w-full">
+              <HeroImage className="h-[450px] -my-8 rounded-2xl sm:h-128 lg:h-150 max-w-md lg:max-w-none mx-auto" />
+            </div>
           </div>
         </div>
       </section>

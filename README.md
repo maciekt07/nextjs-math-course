@@ -49,6 +49,7 @@ A modern full-stack Next.js 16 platform with CMS, auth, and Stripe integration -
 - **Mux Video Integration** - video uploads through CMS and streaming; paid lessons use signed URLs restricted to enrolled users, free lessons stream publicly.
 - **Rich Lesson Content** - lessons are authored in Markdown with LaTeX math, interactive Desmos graphs, and custom elements like callout blocks, with settings like larger math font or colored symbols.
 - **SEO Optimization** - OG image generation, XML sitemap with per-lesson metadata (images, video thumbnails, duration, descriptions) for published free lessons.
+- **Responsive & Accessible UI** - Responsive layouts, animated hero and icons, theme support, subtle micro-interactions, and `prefers-reduced-motion` support.
 
 ## Development
 

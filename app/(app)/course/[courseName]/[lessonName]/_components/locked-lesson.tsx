@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimateIcon, type staticAnimations } from "@animate-ui/react/icons";
+import { useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -45,6 +46,7 @@ export function LockedLesson({
   showSignIn,
 }: LockedLessonProps) {
   const mounted = useMounted();
+  const prefersReducedMotion = useReducedMotion();
 
   const [animation, setAnimation] = useState<LockAnimation>("path");
   const [key, setKey] = useState<number>(0);
@@ -123,11 +125,14 @@ export function LockedLesson({
     };
   }, []);
 
-  const buttonProps: React.ComponentPropsWithoutRef<"button"> = {
-    onMouseEnter: handleMouseEnter,
-    onMouseLeave: handleMouseLeave,
-    onClick: handleClick,
-  };
+  const buttonProps: React.ComponentPropsWithoutRef<"button"> =
+    prefersReducedMotion
+      ? { onClick: handleClick }
+      : {
+          onMouseEnter: handleMouseEnter,
+          onMouseLeave: handleMouseLeave,
+          onClick: handleClick,
+        };
 
   return (
     <EmptyStateCenterWrapper>

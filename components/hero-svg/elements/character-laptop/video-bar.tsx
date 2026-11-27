@@ -1,18 +1,19 @@
 import { motion } from "motion/react";
 import { heroAnimation } from "../../constants";
+import { useHeroIntro } from "../../use-hero-intro";
 
 export default function VideoBar() {
+  const intro = useHeroIntro({
+    initial: { opacity: 0, scale: 0.3 },
+    animate: { opacity: 1, scale: 1 },
+    transition: {
+      delay: heroAnimation.videoBar.delay,
+      duration: 0.4,
+    },
+  });
+
   return (
-    <motion.g
-      id="Video-Bar"
-      initial={{ opacity: 0, scale: 0.3, filter: "blur(8px)" }}
-      animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-      transition={{
-        delay: heroAnimation.videoBar.delay,
-        duration: 0.4,
-        //    stiffness: 100,
-      }}
-    >
+    <motion.g id="Video-Bar" {...intro}>
       <g id="Window">
         {/* LEFT */}
         <path

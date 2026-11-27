@@ -1,19 +1,21 @@
 import { motion } from "motion/react";
 import { heroAnimation } from "../constants";
+import { useHeroIntro } from "../use-hero-intro";
 
 export default function LaptopBooks() {
+  const intro = useHeroIntro({
+    initial: { opacity: 0, y: 100 },
+    animate: { opacity: 1, y: 0 },
+    transition: {
+      delay: heroAnimation.laptopBooks.delay,
+      duration: 0.8,
+      type: "spring",
+      stiffness: 100,
+    },
+  });
+
   return (
-    <motion.g
-      id="Laptop-Books"
-      initial={{ opacity: 0, y: 100 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{
-        delay: heroAnimation.laptopBooks.delay,
-        duration: 0.8,
-        type: "spring",
-        stiffness: 100,
-      }}
-    >
+    <motion.g id="Laptop-Books" {...intro}>
       {/* SHADOW */}
       <g id="Laptop-Books-Shadow">
         <path

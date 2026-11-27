@@ -1,19 +1,21 @@
 import { motion } from "motion/react";
 import { heroAnimation } from "../constants";
+import { useHeroIntro } from "../use-hero-intro";
 
 export default function Pen() {
+  const intro = useHeroIntro({
+    initial: { opacity: 0, x: 100, y: 100 },
+    animate: { opacity: 1, x: 0, y: 0 },
+    transition: {
+      delay: heroAnimation.pen.delay,
+      duration: 1,
+      type: "spring",
+      stiffness: 80,
+    },
+  });
+
   return (
-    <motion.g
-      id="Pen"
-      initial={{ opacity: 0, x: 100, y: 100 }}
-      animate={{ opacity: 1, x: 0, y: 0 }}
-      transition={{
-        delay: heroAnimation.pen.delay,
-        duration: 1,
-        type: "spring",
-        stiffness: 80,
-      }}
-    >
+    <motion.g id="Pen" {...intro}>
       <g id="freepik--pen--inject-14">
         <g id="freepik--pen--inject-14_2">
           <path
