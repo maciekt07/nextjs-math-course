@@ -49,15 +49,9 @@ export function useActiveLessonScroll({
     if (!activeLessonPath || (!didJustOpen && !shouldRunInitialScroll)) return;
     if (activeChapterId && !expandedChapters.includes(activeChapterId)) return;
 
-    const timer = window.setTimeout(() => {
-      if (scrollLessonIntoView(activeLessonPath)) {
-        hasInitialScrollRun.current = true;
-      }
-    }, 500);
-
-    return () => {
-      window.clearTimeout(timer);
-    };
+    if (scrollLessonIntoView(activeLessonPath)) {
+      hasInitialScrollRun.current = true;
+    }
   }, [
     activeChapterId,
     activeLessonPath,

@@ -134,7 +134,8 @@
     "unified": "^11.0.5",
     "unist-util-visit": "^5.1.0",
     "web-haptics": "^0.0.6",
-    "zod": "^3.25.76",
+    "zod": "^4.6.5",
+    "zod-v3": "npm:zod@^3.25.76",
     "zustand": "^5.0.14"
   },
   "devDependencies": {

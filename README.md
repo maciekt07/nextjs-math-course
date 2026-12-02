@@ -45,7 +45,7 @@ A modern full-stack Next.js 16 platform with CMS, auth, and Stripe integration -
 - **Stripe Payments** - sell courses with one-time payments using Stripe Checkout.
 - **Hybrid Lesson Delivery (SSR + SSG)** - free lessons are pre-rendered for speed and SEO, while paid lessons use server-side rendering for secure, on-demand access.
 - **Caching & Revalidation** - lesson and enrollment data are cached for performance and automatically refreshed via Payload CMS hooks or Stripe webhook when content or access changes.
-- **Media storage** - dual-bucket setup on AWS S3 / Cloudflare R2: public assets (course posters, free lesson images) served directly from the CDN for speed, and protected assets (paid lesson images) served through presigned URLs restricted to enrolled users, both with auto-generated blur placeholders.
+- **Media storage** - dual-bucket setup on Cloudflare R2: public assets (course posters, free lesson images) served directly from the CDN for speed, and protected assets (paid lesson images) served through presigned URLs restricted to enrolled users, both with auto-generated blur placeholders.
 - **Mux Video Integration** - video uploads through CMS and streaming; paid lessons use signed URLs restricted to enrolled users, free lessons stream publicly.
 - **Rich Lesson Content** - lessons are authored in Markdown with LaTeX math, interactive Desmos graphs, and custom elements like callout blocks, with settings like larger math font or colored symbols.
 - **SEO Optimization** - OG image generation, XML sitemap with per-lesson metadata (images, video thumbnails, duration, descriptions) for published free lessons.
@@ -168,14 +168,44 @@ Go to `/admin` → **MCP → API Keys** → **Create New**, enable the required 
 
 **2. Connect your MCP client**
 
-Claude Code example:
+The recommended way is via [`mcp-remote`](https://www.npmjs.com/package/mcp-remote). Add this to your client's JSON configuration:
 
-```bash
-claude mcp add --transport http Math-Course-CMS http://127.0.0.1:3000/api/mcp \
-  --header "Authorization: Bearer MCP-USER-API-KEY"
+```json
+{
+  "mcpServers": {
+    "Math-Course-CMS": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "http://localhost:3000/api/mcp",
+        "--header",
+        "Authorization: Bearer MCP-USER-API-KEY"
+      ]
+    }
+  }
+}
 ```
 
-Changes will be automatically saved as draft with version control.
+For connections without using `mcp-remote` you can use this configuration format:
+
+```json
+{
+  "mcpServers": {
+    "Math-Course-CMS": {
+      "type": "http",
+      "url": "http://localhost:3000/api/mcp",
+      "headers": {
+        "Authorization": "Bearer MCP-USER-API-KEY"
+      }
+    }
+  }
+}
+```
+
+For more details, see the [Payload MCP plugin docs](https://payloadcms.com/docs/plugins/mcp#connecting-to-mcp-clients).
+
+Changes made through MCP are saved as drafts, so nothing goes live until you publish it in the admin panel. Each save is also stored as a version, which lets you restore an earlier one.
 
 ### Using Desmos Graphs
 

@@ -6,7 +6,7 @@ const S3EnvSchema = {
   bucket: z.string().min(1).optional(),
   accessKeyId: z.string().min(1).optional(),
   secret: z.string().min(1).optional(),
-  endpoint: z.string().url().optional(),
+  endpoint: z.url().optional(),
 };
 
 const secretSchema = z
@@ -19,17 +19,14 @@ export const serverEnv = createEnv({
   extends: [vercel()],
   emptyStringAsUndefined: true,
   server: {
-    NGROK_URL: z.string().url().optional(),
+    NGROK_URL: z.url().optional(),
 
-    DATABASE_URL: z
-      .string()
-      .url()
-      .refine((val) => val.startsWith("postgresql://"), {
-        message: "DATABASE_URL must start with 'postgresql://'",
-      }),
+    DATABASE_URL: z.url().refine((val) => val.startsWith("postgresql://"), {
+      message: "DATABASE_URL must start with 'postgresql://'",
+    }),
 
     BETTER_AUTH_SECRET: secretSchema,
-    BETTER_AUTH_URL: z.string().url(),
+    BETTER_AUTH_URL: z.url(),
 
     RESEND_API_KEY: z
       .string()
@@ -38,14 +35,14 @@ export const serverEnv = createEnv({
         message: "RESEND_API_KEY must start with 're'",
       }),
 
-    RESEND_FROM_EMAIL: z
-      .string()
-      .email("RESEND_FROM_EMAIL must be a valid email address"),
+    RESEND_FROM_EMAIL: z.email(
+      "RESEND_FROM_EMAIL must be a valid email address",
+    ),
 
     PAYLOAD_SECRET: secretSchema,
     CRON_SECRET: secretSchema,
 
-    PAYLOAD_DEV_AUTOLOGIN_EMAIL: z.string().email().optional(),
+    PAYLOAD_DEV_AUTOLOGIN_EMAIL: z.email().optional(),
     PAYLOAD_DEV_AUTOLOGIN_PASSWORD: z.string().min(6).optional(),
 
     MONGO_URL: z
@@ -66,7 +63,7 @@ export const serverEnv = createEnv({
       })
       .optional(),
 
-    QSTASH_URL: z.string().url(),
+    QSTASH_URL: z.url(),
     QSTASH_TOKEN: z.string().min(1),
     // verifySignatureAppRouter
     QSTASH_CURRENT_SIGNING_KEY: z.string().min(1),
@@ -79,7 +76,7 @@ export const serverEnv = createEnv({
     S3_ACCESS_KEY_ID: S3EnvSchema.accessKeyId,
     S3_SECRET: S3EnvSchema.secret,
 
-    S3_PUBLIC_CDN_URL: z.string().url().optional(),
+    S3_PUBLIC_CDN_URL: z.url().optional(),
     S3_PUBLIC_ENDPOINT: S3EnvSchema.endpoint,
     S3_PUBLIC_BUCKET: S3EnvSchema.bucket,
     S3_PUBLIC_ACCESS_KEY_ID: S3EnvSchema.accessKeyId,
@@ -105,7 +102,7 @@ export const serverEnv = createEnv({
         message: "STRIPE_WEBHOOK_SECRET must start with 'whsec'",
       }),
 
-    UPSTASH_REDIS_REST_URL: z.string().url(),
+    UPSTASH_REDIS_REST_URL: z.url(),
     UPSTASH_REDIS_REST_TOKEN: z.string().min(1),
 
     GOOGLE_CLIENT_SECRET: z.string().min(1),
@@ -128,7 +125,7 @@ export const serverEnv = createEnv({
         for (const key of requiredS3Keys) {
           if (!env[key]) {
             ctx.addIssue({
-              code: z.ZodIssueCode.custom,
+              code: "custom",
               path: [key],
               message: `${key} is required when ENABLE_S3 is true`,
             });
@@ -141,7 +138,7 @@ export const serverEnv = createEnv({
 
       if (turnstileSecretSet !== turnstileSiteKeySet) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           path: [
             turnstileSecretSet
               ? "TURNSTILE_SECRET_KEY"

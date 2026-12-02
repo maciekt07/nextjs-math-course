@@ -2,7 +2,6 @@ import z from "zod";
 import { LIMITS } from "@/lib/constants/limits";
 
 export const emailSchema = z
-  .string()
   .email("Please enter a valid email")
   .min(1, "Email cannot be empty")
   .max(

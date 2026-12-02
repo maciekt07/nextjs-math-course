@@ -1,6 +1,8 @@
 import type { MCPPluginConfig } from "@payloadcms/plugin-mcp";
 import type { CollectionConfig } from "payload";
-import z from "zod";
+// mcp plugin requires zod v3, not v4
+// https://github.com/payloadcms/payload/discussions/14318#discussioncomment-14806099
+import z from "zod-v3";
 import { isAdmin, isEditor } from "@/cms/access/roles";
 import { VALID_BLOCK_TYPES } from "@/components/markdown/blocks/callout-config";
 import { APP_NAME } from "@/lib/constants/site";
