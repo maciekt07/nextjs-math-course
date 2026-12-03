@@ -14,3 +14,7 @@ export const reactions = [
 ] as const satisfies readonly Reaction[];
 
 export const reactionValues = reactions.map((r) => r.value);
+
+export const reactionOptionsDescription = reactions
+  .map((reaction) => `${reaction.value} = ${reaction.label}`)
+  .join(", ");

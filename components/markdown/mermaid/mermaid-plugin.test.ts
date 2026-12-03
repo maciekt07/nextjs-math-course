@@ -13,7 +13,6 @@ const parseToHtml = createHtmlParser(mermaid);
 
 const diagram = "flowchart TD\n  A --> B";
 
-// biome-ignore lint/style/useTemplate: it's fine
 const fence = (code: string) => "```mermaid\n" + code + "\n```";
 
 describe("mermaid plugin", () => {

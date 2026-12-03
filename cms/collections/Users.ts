@@ -1,5 +1,6 @@
 import { render } from "@react-email/render";
 import type { CollectionConfig } from "payload";
+import { isAdmin } from "@/cms/access/roles";
 import AdminResetPasswordEmailTemplate from "@/email/templates/admin/reset-password-template";
 import { clientEnv } from "@/env/client";
 import { LIMITS } from "@/lib/constants/limits";
@@ -56,20 +57,18 @@ export const Users: CollectionConfig = {
     read: ({ req }) => {
       const user = req.user;
       if (!user) return false;
-      if ("role" in user && user.role === "admin") return true;
+      if (isAdmin(user)) return true;
       return { id: { equals: user.id } };
     },
-    create: ({ req }) =>
-      req.user && "role" in req.user ? req.user.role === "admin" : false,
+    create: ({ req }) => isAdmin(req.user),
     update: ({ req, id }) => {
       const user = req.user;
       if (!user) return false;
-      if ("role" in user && user.role === "admin") return true;
+      if (isAdmin(user)) return true;
       return id === user.id;
     },
 
-    delete: ({ req }) =>
-      req.user && "role" in req.user ? req.user.role === "admin" : false,
+    delete: ({ req }) => isAdmin(req.user),
   },
   fields: [
     {
@@ -81,13 +80,14 @@ export const Users: CollectionConfig = {
       ],
       required: true,
       defaultValue: "admin",
-      // hide on initial account setup
+      // show on update, and on create when an admin is creating the account
+      // hidden during first-user setup, where the default admin role applies
       admin: {
-        condition: ({ id }) => Boolean(id),
+        condition: (_data, _siblingData, { operation, user }) =>
+          operation === "update" || isAdmin(user),
       },
       access: {
-        update: ({ req }) =>
-          req.user && "role" in req.user ? req.user.role === "admin" : false,
+        update: ({ req }) => isAdmin(req.user),
       },
     },
   ],
@@ -95,11 +95,7 @@ export const Users: CollectionConfig = {
   hooks: {
     beforeChange: [
       async ({ data, req, originalDoc }) => {
-        if (
-          originalDoc.role === "admin" &&
-          data.role &&
-          data.role !== "admin"
-        ) {
+        if (isAdmin(originalDoc) && data.role && data.role !== "admin") {
           const { totalDocs } = await req.payload.find({
             collection: "users",
             where: { role: { equals: "admin" } },
@@ -120,7 +116,7 @@ export const Users: CollectionConfig = {
           id,
         });
 
-        if (userToDelete?.role === "admin") {
+        if (isAdmin(userToDelete)) {
           const { totalDocs } = await req.payload.find({
             collection: "users",
             where: { role: { equals: "admin" } },

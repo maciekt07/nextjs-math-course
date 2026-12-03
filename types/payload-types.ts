@@ -626,6 +626,12 @@ export interface PayloadMcpApiKey {
      */
     update?: boolean | null;
   };
+  feedback?: {
+    /**
+     * Allow clients to find feedback.
+     */
+    find?: boolean | null;
+  };
   'payload-mcp-tool'?: {
     /**
      * Returns the Markdown/LaTeX/Mermaid/Desmos/callout syntax rules for lesson content. Call before creating or editing lessons.
@@ -1176,6 +1182,11 @@ export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
         find?: T;
         create?: T;
         update?: T;
+      };
+  feedback?:
+    | T
+    | {
+        find?: T;
       };
   'payload-mcp-tool'?:
     | T

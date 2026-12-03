@@ -160,7 +160,7 @@ pnpm qstash:schedules:dev
 
 ### Using MCP Server
 
-The CMS exposes an MCP server for managing `lessons`, `chapters`, and `courses`
+The CMS exposes an MCP server for managing `lessons`, `chapters`, `courses`, and `feedback` (with sensitive data redacted)
 
 **1. Generate an API key**
 

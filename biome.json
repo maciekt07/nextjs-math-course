@@ -37,7 +37,8 @@
         "noUnknownAtRules": "off"
       },
       "style": {
-        "noNonNullAssertion": "off"
+        "noNonNullAssertion": "off",
+        "useTemplate": "off"
       },
       "a11y": {
         "noLabelWithoutControl": "off",

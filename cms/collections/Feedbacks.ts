@@ -8,7 +8,7 @@ import {
   toPayloadOptions,
 } from "@/lib/constants/feedback-classification";
 import { LIMITS } from "@/lib/constants/limits";
-import { reactions } from "@/lib/constants/reactions";
+import { reactionOptionsDescription } from "@/lib/constants/reactions";
 
 const canManageFeedbacks: Access = ({ req: { user } }) => isAdmin(user);
 
@@ -94,9 +94,7 @@ export const Feedbacks: CollectionConfig = {
               min: 1,
               max: 4,
               admin: {
-                description: reactions
-                  .map((r) => `${r.value} = ${r.label}`)
-                  .join(", "),
+                description: reactionOptionsDescription,
                 readOnly: true,
               },
             },

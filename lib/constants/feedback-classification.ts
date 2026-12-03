@@ -88,6 +88,17 @@ export const feedbackClassificationStatus = {
   failed: { label: "Failed" },
 } as const;
 
+function formatOptionValues(options: Record<string, unknown>) {
+  return Object.keys(options).join(", ");
+}
+
+export const feedbackClassificationValueList = {
+  status: formatOptionValues(feedbackClassificationStatus),
+  category: formatOptionValues(feedbackClassification.category),
+  importance: formatOptionValues(feedbackClassification.importance),
+  sentiment: formatOptionValues(feedbackClassification.sentiment),
+} as const;
+
 type TypeSafeOptions<T extends Record<string, ClassificationOption>> = {
   [K in keyof T]: T[K]["description"];
 };
