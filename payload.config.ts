@@ -227,7 +227,7 @@ export default buildConfig({
       disableAccessWrapper: true,
       totp: {
         issuer: `${APP_NAME} Admin`,
-        algorithm: "SHA1",
+        algorithm: "SHA256",
         digits: 6,
         period: 30,
       },
