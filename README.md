@@ -73,14 +73,19 @@ Environment variables are fully typed and validated for both dev and build. For 
 
 ### Start Databases
 
-Both PostgreSQL (for main app data) and MongoDB (for Payload CMS) run via Docker Compose
+PostgreSQL (for main app data), MongoDB (for Payload CMS) and Redis (for sessions, rate limiting, and cache) all run via Docker Compose.
+
+Redis is accessed through [serverless-redis-http](https://github.com/hiett/serverless-redis-http), so `@upstash/*` packages work as-is.
 
 ```bash
 pnpm docker:dev
 ```
 
 > [!TIP]
-> View Database with Drizzle Studio
+> Browse Redis with [RedisInsight](https://redis.io/insight/) at http://localhost:5540. Add a database using host `redis`, port `6379`.
+
+> [!TIP]
+> View PostgreSQL Database with Drizzle Studio
 >
 > ```bash
 > pnpm db:studio

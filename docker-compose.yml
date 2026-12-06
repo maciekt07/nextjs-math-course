@@ -25,6 +25,52 @@ services:
     logging:
       driver: none
 
+  # Redis for sessions, rate limiting, cache and locks
+  redis:
+    image: redis:7-alpine
+    hostname: redis
+    ports:
+      - "6379:6379"
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # Upstash compatible HTTP proxy in front of Redis
+  # lets @upstash/redis and @upstash/ratelimit run unchanged against local Redis
+  # https://upstash.com/docs/redis/sdks/ts/developing
+  redis-http:
+    image: hiett/serverless-redis-http:latest
+    ports:
+      - "8079:80"
+    environment:
+      SRH_MODE: env
+      SRH_TOKEN: local_dev_token
+      SRH_CONNECTION_STRING: redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  # GUI for inspecting local Redis
+  redis-insight:
+    image: redis/redisinsight:latest
+    hostname: redis-insight
+    ports:
+      - "5540:5540"
+    volumes:
+      - redisinsight_data:/data
+    depends_on:
+      - redis
+
 volumes:
   pgdata:
   mongo_data:
+  redis_data:
+  redisinsight_data:
