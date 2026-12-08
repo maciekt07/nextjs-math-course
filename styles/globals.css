@@ -200,13 +200,13 @@ https://github.com/TheSGJ/nextjs-toploader/issues/131
 https://stackoverflow.com/questions/75226935/white-background-issue-around-sign-in-with-google-button-and-one-tap-popup
 */
 .dark #credential_picker_container {
-  color-scheme: normal !important;
+  color-scheme: light !important;
   background: transparent !important;
 }
 
 .dark #credential_picker_iframe,
 .dark #credential_picker_container iframe {
-  color-scheme: normal !important;
+  color-scheme: light !important;
   background: transparent !important;
   &:focus-visible {
     outline: none !important;

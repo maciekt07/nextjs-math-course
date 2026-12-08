@@ -21,6 +21,7 @@ const PATHS = {
   UPDATE_USER: "/update-user",
   CHANGE_EMAIL: "/change-email",
   PASSKEY_VERIFY_REGISTRATION: "/passkey/verify-registration",
+  PASSKEY_UPDATE: "/passkey/update-passkey",
 } as const satisfies Record<string, string>;
 
 type AuthPath = (typeof PATHS)[keyof typeof PATHS];
@@ -47,7 +48,10 @@ const PATH_RULES: Record<string, ReadonlySet<AuthPath>> = {
     PATHS.REQUEST_PASSWORD_RESET,
     PATHS.RESET_PASSWORD,
   ]),
-  passkeyName: new Set<AuthPath>([PATHS.PASSKEY_VERIFY_REGISTRATION]),
+  passkeyName: new Set<AuthPath>([
+    PATHS.PASSKEY_VERIFY_REGISTRATION,
+    PATHS.PASSKEY_UPDATE,
+  ]),
   passkeyLimit: new Set<AuthPath>([PATHS.PASSKEY_VERIFY_REGISTRATION]),
 };
 

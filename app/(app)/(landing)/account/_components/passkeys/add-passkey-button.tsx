@@ -3,13 +3,14 @@
 import { AnimateIcon } from "@animate-ui/react/icons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Bowser from "bowser";
-import { UserKey } from "lucide-react";
+import { CircleX, UserKey } from "lucide-react";
 import { useRouter } from "nextjs-toploader/app";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
 import { Fingerprint } from "@/components/animate-ui/icons/fingerprint";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -69,6 +70,7 @@ function getErrorMessage(error: { message?: unknown }) {
 export function AddPasskeyButton({ disabled }: { disabled?: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState<boolean>(false);
+  const [addError, setAddError] = useState<string | null>(null);
 
   const form = useForm<AddPasskeySchema>({
     resolver: zodResolver(addPasskeySchema),
@@ -79,12 +81,14 @@ export function AddPasskeyButton({ disabled }: { disabled?: boolean }) {
 
   function handleOpenChange(nextOpen: boolean) {
     setOpen(nextOpen);
+    setAddError(null);
     if (nextOpen) {
       form.reset({ name: getDefaultPasskeyName() });
     }
   }
 
   async function handleAddPasskey(values: AddPasskeySchema) {
+    setAddError(null);
     const { error: addError } = await authClient.passkey.addPasskey({
       name: values.name,
     });
@@ -98,9 +102,7 @@ export function AddPasskeyButton({ disabled }: { disabled?: boolean }) {
         return;
       }
 
-      form.setError("name", {
-        message: getErrorMessage(addError) ?? "Failed to add passkey",
-      });
+      setAddError(getErrorMessage(addError) ?? "Failed to add passkey");
       return;
     }
 
@@ -176,7 +178,13 @@ export function AddPasskeyButton({ disabled }: { disabled?: boolean }) {
                 </FormItem>
               )}
             />
-
+            {addError && (
+              <Alert variant="destructive" className="mt-4">
+                <CircleX />
+                <AlertTitle>Failed to add passkey</AlertTitle>
+                <AlertDescription>{addError}</AlertDescription>
+              </Alert>
+            )}
             <DialogFooter>
               <DialogClose asChild>
                 <Button

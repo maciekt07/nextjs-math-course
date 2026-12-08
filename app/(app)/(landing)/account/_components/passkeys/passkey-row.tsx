@@ -2,7 +2,7 @@
 
 import { AnimateIcon } from "@animate-ui/react/icons";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Ellipsis, ShieldCheck } from "lucide-react";
+import { CircleX, Ellipsis, ShieldCheck } from "lucide-react";
 import { useRouter } from "nextjs-toploader/app";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import z from "zod";
 import { Pencil } from "@/components/animate-ui/icons/pencil";
 import { Trash2 } from "@/components/animate-ui/icons/trash-2";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -37,10 +38,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { LoadingSwap } from "@/components/ui/loading-swap";
-import {
-  deletePasskeyAction,
-  updatePasskeyAction,
-} from "@/lib/actions/passkeys";
+import { authClient } from "@/lib/auth/auth-client";
 import { passkeyNameSchema } from "@/lib/auth/auth-validation";
 import { LIMITS } from "@/lib/constants/limits";
 import { PasskeyProviderIcon } from "./passkey-provider-icon";
@@ -72,6 +70,7 @@ export function PasskeyRow({
 }: PasskeyRowProps) {
   const router = useRouter();
   const [renameOpen, setRenameOpen] = useState<boolean>(false);
+  const [renameError, setRenameError] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState<boolean>(false);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
@@ -81,19 +80,28 @@ export function PasskeyRow({
   });
 
   const { isSubmitting: isRenaming } = renameForm.formState;
+  const isNameUnchanged = renameForm.watch("name").trim() === name.trim();
 
   function handleRenameOpenChange(nextOpen: boolean) {
     setRenameOpen(nextOpen);
+
+    setRenameError(null);
     if (nextOpen) {
       renameForm.reset({ name });
     }
   }
 
   async function handleRename(values: RenamePasskeySchema) {
-    const result = await updatePasskeyAction(id, values.name);
+    if (values.name.trim() === name.trim()) return;
 
-    if (!result.success) {
-      renameForm.setError("name", { message: result.error });
+    setRenameError(null);
+    const { error } = await authClient.passkey.updatePasskey({
+      id,
+      name: values.name,
+    });
+
+    if (error) {
+      setRenameError(error.message || "Failed to rename passkey");
       return;
     }
 
@@ -104,11 +112,11 @@ export function PasskeyRow({
 
   async function handleDelete() {
     setIsDeleting(true);
-    const result = await deletePasskeyAction(id);
+    const { error } = await authClient.passkey.deletePasskey({ id });
     setIsDeleting(false);
 
-    if (!result.success) {
-      toast.error(result.error);
+    if (error) {
+      toast.error(error.message || "Failed to remove passkey");
       return;
     }
 
@@ -129,7 +137,7 @@ export function PasskeyRow({
             </span>
             {backedUp && (
               <Badge
-                variant="secondary"
+                variant="outline"
                 className="h-4 gap-1 px-1.5 text-[10px] font-medium"
               >
                 <ShieldCheck className="size-2.5" />
@@ -166,7 +174,7 @@ export function PasskeyRow({
             <DropdownMenuContent align="end">
               <DropdownMenuItem
                 className="cursor-pointer p-0"
-                onSelect={() => setRenameOpen(true)}
+                onSelect={() => handleRenameOpenChange(true)}
               >
                 <AnimateIcon
                   animateOnHover
@@ -222,6 +230,13 @@ export function PasskeyRow({
                       </FormItem>
                     )}
                   />
+                  {renameError && (
+                    <Alert variant="destructive">
+                      <CircleX />
+                      <AlertTitle>Failed to rename passkey</AlertTitle>
+                      <AlertDescription>{renameError}</AlertDescription>
+                    </Alert>
+                  )}
                   <DialogFooter>
                     <DialogClose asChild>
                       <Button
@@ -235,7 +250,7 @@ export function PasskeyRow({
                     </DialogClose>
                     <Button
                       type="submit"
-                      disabled={isRenaming}
+                      disabled={isRenaming || isNameUnchanged}
                       className="cursor-pointer"
                     >
                       <LoadingSwap isLoading={isRenaming}>Save</LoadingSwap>
@@ -256,8 +271,8 @@ export function PasskeyRow({
                   </span>
                 </DialogTitle>
                 <DialogDescription>
-                  You will no longer be able to use &ldquo;{name}&rdquo; to sign
-                  in. Other sign-in methods on your account still work.
+                  You will no longer be able to use <b>&ldquo;{name}&rdquo;</b>{" "}
+                  to sign in. Other sign-in methods on your account still work.
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>

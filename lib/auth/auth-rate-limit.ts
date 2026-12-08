@@ -8,7 +8,7 @@ import type { BetterAuthRateLimitOptions } from "better-auth";
 export const rateLimit: BetterAuthRateLimitOptions = {
   storage: "secondary-storage",
   // enable in dev
-  // enabled: true,
+  enabled: true,
   window: 10,
   max: 100,
   customRules: {
@@ -35,6 +35,18 @@ export const rateLimit: BetterAuthRateLimitOptions = {
     "/delete-user": {
       window: 30 * 60,
       max: 3,
+    },
+    "/passkey/add-passkey": {
+      window: 10 * 60,
+      max: 5,
+    },
+    "/passkey/delete-passkey": {
+      window: 10 * 60,
+      max: 10,
+    },
+    "/passkey/update-passkey": {
+      window: 10 * 60,
+      max: 20,
     },
   },
 };

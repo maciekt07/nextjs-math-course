@@ -61,7 +61,7 @@ export default async function ActiveSessions() {
             className="rounded-lg border bg-card shadow-xs [overflow-anchor:none]"
           >
             <div className="flex items-center gap-3 p-4">
-              <Icon className="size-6 shrink-0" />
+              <Icon className="size-7 shrink-0" />
 
               <div className="min-w-0 flex-1">
                 {/* row 1 */}
@@ -78,7 +78,7 @@ export default async function ActiveSessions() {
                     </Badge>
                   )}
                   <Badge
-                    variant="secondary"
+                    variant="outline"
                     className="h-4 px-1.5 text-[10px] font-medium"
                   >
                     Active
@@ -86,11 +86,12 @@ export default async function ActiveSessions() {
                 </div>
 
                 {/* row 2 */}
-                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                <div className="mt-1.5 flex flex-wrap items-center gap-y-0.5">
                   <span className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Shield className="size-3 shrink-0" />
                     {device.os}
                   </span>
+                  <span className="px-1 text-xs text-muted-foreground">·</span>
                   <span className="truncate flex items-center gap-1 text-xs text-muted-foreground">
                     <Globe className="size-3 shrink-0" />
                     {session.ipAddress
