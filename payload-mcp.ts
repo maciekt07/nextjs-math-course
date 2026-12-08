@@ -23,6 +23,7 @@ const PayloadMCPConfig: MCPPluginConfig = {
         "This is a Payload CMS MCP server for managing math-course content. " +
         "Prefer read operations first, make the smallest necessary content changes. " +
         "Use `select` parameter to request only the fields needed for the task. " +
+        "Prefer the lowest `depth` that completes the task. " +
         "You are not allowed to publish or delete content.",
       serverInfo: {
         name: `${APP_NAME} CMS`,
@@ -78,16 +79,18 @@ const PayloadMCPConfig: MCPPluginConfig = {
       enabled: { find: true, create: false, update: false, delete: false },
       description:
         "Learner feedback for lessons. Read-only and intended for answering questions about feedback. " +
-        `Reactions are ${reactionOptionsDescription}. ` +
-        "Automated classification fields: classificationStatus (one of " +
-        `${feedbackClassificationValueList.status}), category (one of ${feedbackClassificationValueList.category}), ` +
+        `Reactions are ${reactionOptionsDescription}. Automated classification fields: ` +
+        `classificationStatus (one of ${feedbackClassificationValueList.status}), ` +
+        `category (one of ${feedbackClassificationValueList.category}), ` +
         `importance (one of ${feedbackClassificationValueList.importance}), sentiment (one of ` +
         `${feedbackClassificationValueList.sentiment}), spam, spamProbability, actionableProbability, ` +
         "and comment. Use `where` to filter, for example " +
         '{"lesson":{"equals":"<lessonId>"},"category":{"equals":"bug"},"spam":{"equals":false}}. ' +
         "To find feedback for a lesson by title or course, first find the lesson with `findLessons` " +
-        "and use its id in the `lesson` filter. Use depth: 1 to populate lesson and course titles, " +
-        'and sort: "-createdAt" for newest feedback. User names, and emails are redacted from responses.',
+        "and use its id in the `lesson` filter. " +
+        'Use depth: 0 so lesson comes back as a bare id, and sort: "-createdAt" for newest feedback; ' +
+        'to get lesson titles, call `findLessons` with those ids and select: {"title":true}. ' +
+        "User names and emails are redacted from responses.",
       overrideResponse: (response) =>
         redactResponse(response, [
           redactField("userEmail"),
