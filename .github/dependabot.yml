@@ -1,0 +1,57 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+      time: "12:00"
+      timezone: "Europe/Warsaw"
+    # pnpm-workspace.yaml minimumReleaseAge
+    cooldown:
+      default-days: 5
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    groups:
+      payload:
+        patterns:
+          - "payload"
+          - "@payloadcms/*"
+      better-auth:
+        patterns:
+          - "better-auth"
+          - "@better-auth/*"
+          - "better-auth-harmony"
+      react:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
+      deps:
+        dependency-type: "production"
+        update-types:
+          - "minor"
+          - "patch"
+      deps-dev:
+        dependency-type: "development"
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+      time: "12:00"
+      timezone: "Europe/Warsaw"
+    cooldown:
+      default-days: 5
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(ci)"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
