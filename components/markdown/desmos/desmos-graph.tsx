@@ -1,18 +1,27 @@
 "use client";
 
 import { AnimateIcon } from "@animate-ui/react/icons";
+import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { ExternalLink } from "@/components/animate-ui/icons/external-link";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/ui";
 import { useSettingsStore } from "@/stores/settings-store";
+import { MarkdownWrapper } from "../wrapper";
 
 interface DesmosGraphProps {
   graphUrl: string;
   noEmbed?: boolean;
+  title?: string;
+  children?: ReactNode;
 }
 
-export function DesmosGraph({ graphUrl, noEmbed = false }: DesmosGraphProps) {
+export function DesmosGraph({
+  graphUrl,
+  noEmbed = false,
+  title,
+  children,
+}: DesmosGraphProps) {
   const desmosForceDarkMode = useSettingsStore(
     (state) => state.desmosForceDarkMode,
   );
@@ -52,13 +61,27 @@ export function DesmosGraph({ graphUrl, noEmbed = false }: DesmosGraphProps) {
         "flex flex-col overflow-hidden",
       )}
     >
+      {(title || children) && (
+        <div className="border-b-1 border-border px-3 py-2">
+          {title && (
+            <h3 className="text-center my-1 mt-2 truncate text-base font-semibold leading-snug">
+              {title}
+            </h3>
+          )}
+          {children && (
+            <MarkdownWrapper className="m-1 [&>.table-container]:my-3 [&>p]:my-0 [&>p]:text-sm [&>p]:leading-snug [&>p]:text-muted-foreground">
+              {children}
+            </MarkdownWrapper>
+          )}
+        </div>
+      )}
       <div
         ref={containerRef}
         className="relative w-full h-[400px] sm:h-[500px]"
       >
         {shouldLoad ? (
           <iframe
-            title={`Desmos Graph: ${graphId}`}
+            title={title || `Desmos Graph: ${graphId}`}
             src={iframeUrl}
             loading="lazy"
             className={cn(

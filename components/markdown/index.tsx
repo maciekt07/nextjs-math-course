@@ -49,6 +49,7 @@ interface MarkdownRendererProps {
   useSections?: boolean;
   isFreeLesson?: boolean;
   components?: MarkdownComponents;
+  className?: string;
 }
 
 export function MarkdownRenderer({
@@ -58,6 +59,7 @@ export function MarkdownRenderer({
   isFreeLesson = false,
   useSections = false,
   components: componentsProp,
+  className,
 }: MarkdownRendererProps) {
   const components =
     componentsProp ??
@@ -72,7 +74,7 @@ export function MarkdownRenderer({
     : BASE_REMARK_PLUGINS;
 
   return (
-    <MarkdownWrapper>
+    <MarkdownWrapper className={className}>
       <ReactMarkdown
         // biome-ignore lint/correctness/noChildrenProp: cannot pass content as JSX children
         children={content}

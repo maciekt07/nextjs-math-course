@@ -217,7 +217,15 @@ Changes made through MCP are saved as drafts, so nothing goes live until you pub
 You can add interactive [Desmos](https://www.desmos.com/calculator) graphs directly in markdown lessons:
 
 ```markdown
-::desmos{url="https://www.desmos.com/calculator/your-graph-id"}
+:::desmos{url="https://www.desmos.com/calculator/ucfegfnhlo" title="Exponential Growth and Decay"}
+The function
+
+$$
+f(t)=a\cdot b^t
+$$
+
+Experiment with different values of $a$ and $b$ to see how they affect the graph.
+:::
 ```
 
 <picture>

@@ -163,8 +163,13 @@ export function createMarkdownComponents({
       if (className?.includes("desmos-graph")) {
         const graphUrl = props["data-graph-url"];
         const noEmbed = props["data-no-embed"] === "true";
+        const title = props["data-title"];
         if (!graphUrl) return null;
-        return <DesmosGraph graphUrl={graphUrl} noEmbed={noEmbed} />;
+        return (
+          <DesmosGraph graphUrl={graphUrl} noEmbed={noEmbed} title={title}>
+            {children}
+          </DesmosGraph>
+        );
       }
 
       // handle mermaid diagrams

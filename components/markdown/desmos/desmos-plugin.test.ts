@@ -34,6 +34,14 @@ describe("desmos plugin", () => {
     expect(hProps(node)["data-no-embed"]).toBe("true");
   });
 
+  it("passes an optional title through as a data attribute", () => {
+    const tree = parseToTree(
+      '::desmos{url="https://www.desmos.com/calculator/abc123" title="Quadratic model"}',
+    );
+    const [node] = findByHName(tree, "div");
+    expect(hProps(node)["data-title"]).toBe("Quadratic model");
+  });
+
   it("defaults data-no-embed to false when noEmbed is omitted", () => {
     const tree = parseToTree(
       '::desmos{url="https://www.desmos.com/calculator/xyz"}',
@@ -61,11 +69,16 @@ describe("desmos plugin", () => {
     expect(findByHName(tree, "div")).toHaveLength(0);
   });
 
-  it("ignores the container (:::) form", () => {
+  it("converts the container (:::) form and preserves its markdown content", () => {
     const tree = parseToTree(
-      ':::desmos{url="https://www.desmos.com/calculator/abc"}\ncontent\n:::',
+      ':::desmos{url="https://www.desmos.com/calculator/abc" title="A graph"}\nExplore $f(x)=x^2$.\n:::',
     );
-    expect(findByHName(tree, "div")).toHaveLength(0);
+    const [node] = findByHName(tree, "div");
+    expect(hProps(node)["data-graph-url"]).toBe(
+      "https://www.desmos.com/calculator/abc",
+    );
+    expect(hProps(node)["data-title"]).toBe("A graph");
+    expect(node).toMatchObject({ children: [{ type: "paragraph" }] });
   });
 
   it("ignores the text (:) form", () => {
@@ -110,5 +123,13 @@ describe("desmos plugin", () => {
       'data-graph-url="https://www.desmos.com/calculator/abc123"',
     );
     expect(html).toContain('data-no-embed="true"');
+  });
+
+  it("renders a container directive description into the final HTML", () => {
+    const html = parseToHtml(
+      ':::desmos{url="https://www.desmos.com/calculator/abc123" title="Growth"}\nA **model** with $x^2$.\n:::',
+    );
+    expect(html).toContain('data-title="Growth"');
+    expect(html).toContain("A <strong>model</strong> with $x^2$.");
   });
 });

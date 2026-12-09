@@ -107,6 +107,13 @@ not valid mermaid (((
       expect(errors).toEqual([]);
     });
 
+    it("accepts a desmos container directive", async () => {
+      const errors = await validateMarkdown(
+        ':::desmos{url="https://www.desmos.com/calculator/abc"}\nExplore it.\n:::',
+      );
+      expect(errors).toEqual([]);
+    });
+
     it("rejects an unknown block type", async () => {
       const errors = await validateMarkdown(":::bogus\nsome content\n:::");
       expect(errors).toHaveLength(1);

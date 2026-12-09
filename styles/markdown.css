@@ -25,6 +25,11 @@ html[data-theme="dark"] {
     content-visibility: auto;
     contain-intrinsic-size: 0 500px;
 
+    padding-inline: 0.5rem;
+    padding-bottom: 0.5rem;
+    margin-inline: -0.5rem;
+    margin-bottom: -0.5rem;
+
     > h2:first-child,
     > h3:first-child {
       margin-top: 0;

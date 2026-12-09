@@ -67,7 +67,7 @@ export async function validateMarkdown(
   for (const match of markdown.matchAll(blockRegex)) {
     const blockType = match[1];
 
-    if (!blockType) continue;
+    if (!blockType || blockType === "desmos") continue;
 
     if (!VALID_BLOCK_TYPES.includes(blockType as BlockType)) {
       errors.push({

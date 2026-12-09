@@ -32,9 +32,15 @@ with custom extensions:
       B --> C["Derivative"]
     \`\`\`
 
-- Desmos graphs: ::desmos{url="..."}.
+- Desmos graphs support both leaf (\`::\`) and container (\`:::\`) directives.
+  - \`url\` is required; \`title\` and description content are optional.
+  - Set \`title="..."\` for the graph title. Put markdown description inside \`:::desmos ... :::\`.
   - Use \`noEmbed=true\` to show the full calculator instead of the preview.
-  - Example: ::desmos{url="https://www.desmos.com/calculator/id" noEmbed=true}
+  - Example: ::desmos{url="https://www.desmos.com/calculator/id" title="Graph title" noEmbed=true}
+  - Container example:
+  :::desmos{url="https://www.desmos.com/calculator/id" title="Graph title"}
+  Explore the model $f(x)=x^2$.
+  :::
   - Never invent or guess a Desmos calculator ID or URL.
   - If a graph is needed but no URL was provided, search desmos.com
     for an existing public calculator that matches the concept and
@@ -52,5 +58,6 @@ with custom extensions:
   - Use ## for top-level sections.
   - Use ### for subsections.
   - Do not use # (h1).
+  - Put a horizontal rule (---) on its own line before and after each ## section, with a blank line above and below it.
 `;
 }
