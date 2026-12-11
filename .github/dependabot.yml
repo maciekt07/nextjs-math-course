@@ -13,16 +13,14 @@ updates:
     commit-message:
       prefix: "chore"
       include: "scope"
+    ignore:
+      - dependency-name: "payload"
+      - dependency-name: "@payloadcms/*"
+      - dependency-name: "better-auth"
+      - dependency-name: "@better-auth/*"
+      - dependency-name: "better-auth-harmony"
+      - dependency-name: "zod-v3"
     groups:
-      payload:
-        patterns:
-          - "payload"
-          - "@payloadcms/*"
-      better-auth:
-        patterns:
-          - "better-auth"
-          - "@better-auth/*"
-          - "better-auth-harmony"
       react:
         patterns:
           - "react"
