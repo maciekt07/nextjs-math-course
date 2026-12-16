@@ -37,11 +37,6 @@ services:
       - "yes"
     volumes:
       - redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
 
   # Upstash compatible HTTP proxy in front of Redis
   # lets @upstash/redis and @upstash/ratelimit run unchanged against local Redis
@@ -55,8 +50,7 @@ services:
       SRH_TOKEN: local_dev_token
       SRH_CONNECTION_STRING: redis://redis:6379
     depends_on:
-      redis:
-        condition: service_healthy
+      - redis
 
   # GUI for inspecting local Redis
   redis-insight:

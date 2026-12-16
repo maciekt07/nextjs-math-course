@@ -32,12 +32,13 @@
     background: #6372cf;
   }
 
-  *::search-text {
+  /* *::search-text {
     @apply text-primary text-shadow-lg bg-primary/20;
-  }
-  ::search-text:current {
+  } */
+  /* LightningCSS in Turbopack does not yet parse it */
+  /* ::search-text:current {
     @apply bg-primary text-shadow-lg text-primary-foreground;
-  }
+  } */
 
   body {
     @apply bg-background text-foreground min-w-full!;

@@ -6,7 +6,7 @@
     "components/ui/**",
     "components/animate-ui/**"
   ],
-  "ignoreBinaries": ["ngrok", "stripe"],
+  "ignoreBinaries": ["ngrok"],
   "payload": {
     "config": []
   }

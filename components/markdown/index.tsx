@@ -72,6 +72,9 @@ export function MarkdownRenderer({
   const remarkPlugins: Pluggable[] = useSections
     ? [...BASE_REMARK_PLUGINS, [remarkSections, { depth: [2] }]]
     : BASE_REMARK_PLUGINS;
+  const rehypePlugins: Pluggable[] = optimizeMath
+    ? [rehypeUnwrapImages]
+    : REHYPE_PLUGINS;
 
   return (
     <MarkdownWrapper className={className}>
@@ -80,7 +83,7 @@ export function MarkdownRenderer({
         children={content}
         components={components}
         remarkPlugins={remarkPlugins}
-        rehypePlugins={REHYPE_PLUGINS}
+        rehypePlugins={rehypePlugins}
         remarkRehypeOptions={optimizeMath ? KATEX_REHYPE_OPTIONS : undefined}
       />
     </MarkdownWrapper>

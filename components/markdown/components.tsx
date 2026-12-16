@@ -69,6 +69,16 @@ interface CreateMarkdownComponentsOptions {
 
 const MATH_SSR_THRESHOLD = 15;
 
+function hasClassName(className: unknown, target: string) {
+  const classNames = Array.isArray(className)
+    ? className
+    : typeof className === "string"
+      ? className.split(/\s+/)
+      : [];
+
+  return classNames.includes(target);
+}
+
 export function createMarkdownComponents({
   media,
   optimizeMath = false,
@@ -147,7 +157,7 @@ export function createMarkdownComponents({
       ...props
     }: MathElementProps & DesmosDivProps & CalloutDivProps & MermaidDivProps) {
       // handle callout blocks
-      if (className?.includes("callout-block")) {
+      if (hasClassName(className, "callout-block")) {
         const blockType = props["data-block-type"] as BlockType;
         const blockTitle = props["data-block-title"];
         // const blockDescription = props["data-block-description"];
@@ -160,7 +170,7 @@ export function createMarkdownComponents({
       }
 
       // handle Desmos graphs
-      if (className?.includes("desmos-graph")) {
+      if (hasClassName(className, "desmos-graph")) {
         const graphUrl = props["data-graph-url"];
         const noEmbed = props["data-no-embed"] === "true";
         const title = props["data-title"];
@@ -173,7 +183,7 @@ export function createMarkdownComponents({
       }
 
       // handle mermaid diagrams
-      if (className?.includes("mermaid-diagram")) {
+      if (hasClassName(className, "mermaid-diagram")) {
         const code = props["data-mermaid-code"];
         if (!code) return null;
         return <MermaidDiagram code={code} />;
@@ -182,7 +192,7 @@ export function createMarkdownComponents({
       // KaTeX block math
       if (
         optimizeMath &&
-        className === "math-display" &&
+        hasClassName(className, "math-display") &&
         typeof props["data-content"] === "string"
       ) {
         const shouldLazy = mathElementCount >= MATH_SSR_THRESHOLD;
@@ -203,7 +213,7 @@ export function createMarkdownComponents({
       ? {
           span: ({ className, children, ...props }: MathElementProps) => {
             if (
-              className === "math-inline" &&
+              hasClassName(className, "math-inline") &&
               typeof props["data-content"] === "string"
             ) {
               const shouldLazy = mathElementCount >= MATH_SSR_THRESHOLD;

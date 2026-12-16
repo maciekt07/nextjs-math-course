@@ -7,7 +7,7 @@ export const KATEX_REHYPE_OPTIONS: Options = {
       type: "element",
       tagName: "div",
       properties: {
-        className: "math-display",
+        className: ["math-display"],
         "data-content": node.value?.trim(),
       },
       children: [],
@@ -17,7 +17,7 @@ export const KATEX_REHYPE_OPTIONS: Options = {
       type: "element",
       tagName: "span",
       properties: {
-        className: "math-inline",
+        className: ["math-inline"],
         "data-content": node.value?.trim(),
       },
       children: [],

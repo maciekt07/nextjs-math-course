@@ -10,5 +10,5 @@ export const heroAnimation = {
   characterEyebrows: { delay: 1.5 },
   characterRightEye: { delay: 1.5 },
   speechBubble: { delay: 1.7 },
-  graduationCap: { delay: 2 },
+  graduationCap: { delay: 2.1 },
 } as const satisfies Record<string, { delay: number }>;

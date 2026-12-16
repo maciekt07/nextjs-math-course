@@ -30,8 +30,7 @@ html[data-theme="dark"] {
     margin-inline: -0.5rem;
     margin-bottom: -0.5rem;
 
-    > h2:first-child,
-    > h3:first-child {
+    > :first-child:not([role="note"]) {
       margin-top: 0;
     }
   }

@@ -84,7 +84,6 @@ const nextConfig: NextConfig = {
   experimental: {
     serverMinification: true,
     authInterrupts: true,
-    viewTransition: true,
     // better FCP on first visit, optimal for small css bundles
     // https://nextjs.org/docs/app/api-reference/config/next-config-js/inlineCss
     inlineCss: true,

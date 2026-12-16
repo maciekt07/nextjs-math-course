@@ -8,23 +8,31 @@ import { redis } from "@/lib/redis";
  * @see https://better-auth.com/docs/concepts/database#secondary-storage
  */
 export const secondaryStorage: SecondaryStorage = {
-  async get(key: string) {
-    const val = await redis.get(key);
-    if (val === null) return null;
-    return typeof val === "string" ? val : JSON.stringify(val);
+  get(key) {
+    return redis.get(key);
   },
 
-  async set(key: string, value: unknown, ttl?: number) {
-    const serialized =
-      typeof value === "string" ? value : JSON.stringify(value);
+  getAndDelete(key) {
+    return redis.getdel(key);
+  },
+
+  async increment(key, ttl) {
+    if (!Number.isInteger(ttl) || ttl <= 0) {
+      throw new TypeError("Redis increment TTL must be a positive integer");
+    }
+    const [value] = await redis.multi().incr(key).expire(key, ttl, "NX").exec();
+    return value;
+  },
+
+  async set(key, value, ttl) {
     if (ttl) {
-      await redis.set(key, serialized, { ex: ttl });
+      await redis.set(key, value, { ex: ttl });
     } else {
-      await redis.set(key, serialized);
+      await redis.set(key, value);
     }
   },
 
-  async delete(key: string) {
+  async delete(key) {
     await redis.del(key);
   },
 };

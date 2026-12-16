@@ -49,7 +49,7 @@ export function blocks() {
 
           directiveNode.data.hName = "div";
           directiveNode.data.hProperties = {
-            className: "callout-block",
+            className: ["callout-block"],
             "data-block-type": blockType,
             ...(title && { "data-block-title": title }),
           };

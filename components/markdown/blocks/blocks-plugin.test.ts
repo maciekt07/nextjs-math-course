@@ -16,7 +16,7 @@ describe("blocks plugin", () => {
     const tree = parseToTree(":::note\nThis is a note.\n:::");
     const [node] = findByHName(tree, "div");
 
-    expect(hProps(node).className).toBe("callout-block");
+    expect(hProps(node).className).toEqual(["callout-block"]);
     expect(hProps(node)["data-block-type"]).toBe("note");
   });
 

@@ -33,7 +33,7 @@ export function desmos() {
 
       directiveNode.data.hName = "div";
       directiveNode.data.hProperties = {
-        className: "desmos-graph",
+        className: ["desmos-graph"],
         "data-graph-url": graphUrl || "",
         "data-no-embed": noEmbed.toString(),
         "data-title": directiveNode.attributes?.title,

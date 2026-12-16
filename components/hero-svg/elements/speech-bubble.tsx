@@ -15,7 +15,7 @@ export default function SpeechBubble() {
     transition: {
       delay: heroAnimation.speechBubble.delay,
       duration: 0.6,
-      times: [0, 0.6, 1],
+      // times: [0, 0.6, 1],
     },
   });
 

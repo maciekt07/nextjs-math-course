@@ -55,13 +55,12 @@ export async function createPaymentIntent(
 
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
-    payment_method_types: ["card"],
     customer: customer.id,
     branding_settings: {
       font_family: "inter",
       button_color: "#4e65ff",
     },
-    ui_mode: "hosted",
+    ui_mode: "hosted_page",
     custom_text: {
       submit: {
         message: "Test card: 4242 4242 4242 4242 · Any future date · Any CVC",

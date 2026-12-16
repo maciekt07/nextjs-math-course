@@ -4,6 +4,6 @@ import Stripe from "stripe";
 import { serverEnv } from "@/env/server";
 
 export const stripe = new Stripe(serverEnv.STRIPE_SECRET_KEY, {
-  apiVersion: "2026-02-25.clover",
+  apiVersion: "2026-11-18.endive",
   typescript: true,
 });

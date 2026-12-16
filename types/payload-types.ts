@@ -716,11 +716,7 @@ export interface PayloadJob {
         executedAt: string;
         completedAt: string;
         taskSlug:
-          | 'inline'
-          | 'classify-feedback'
-          | 'createCollectionExport'
-          | 'createCollectionImport'
-          | 'schedulePublish';
+          'inline' | 'classify-feedback' | 'createCollectionExport' | 'createCollectionImport' | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -754,8 +750,7 @@ export interface PayloadJob {
       }[]
     | null;
   taskSlug?:
-    | ('inline' | 'classify-feedback' | 'createCollectionExport' | 'createCollectionImport' | 'schedulePublish')
-    | null;
+    ('inline' | 'classify-feedback' | 'createCollectionExport' | 'createCollectionImport' | 'schedulePublish') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;

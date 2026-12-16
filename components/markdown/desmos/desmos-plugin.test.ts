@@ -19,7 +19,7 @@ describe("desmos plugin", () => {
     const [node] = findByHName(tree, "div");
     const props = hProps(node);
 
-    expect(props.className).toBe("desmos-graph");
+    expect(props.className).toEqual(["desmos-graph"]);
     expect(props["data-graph-url"]).toBe(
       "https://www.desmos.com/calculator/abc123",
     );

@@ -1,0 +1,150 @@
+diff --git a/dist/mcp/createRequest.js b/dist/mcp/createRequest.js
+index cfbf3f0ddcfb6d310f70fd4d70553bc174d63488..e46b766f056cbfc9b09846c3263ff71b228edfbb 100644
+--- a/dist/mcp/createRequest.js
++++ b/dist/mcp/createRequest.js
+@@ -3,9 +3,9 @@ export const createRequestFromPayloadRequest = (req)=>{
+     if (!req.url) {
+         throw new AuthenticationError();
+     }
++    const noBody = req.method === 'GET' || req.method === 'HEAD';
+     return new Request(req.url, {
+-        body: req.body,
+-        duplex: 'half',
++        ...(noBody ? {} : { body: req.body, duplex: 'half' }),
+         headers: req.headers,
+         method: req.method
+     });
+diff --git a/dist/utils/schemaConversion/convertCollectionSchemaToZod.js b/dist/utils/schemaConversion/convertCollectionSchemaToZod.js
+index 504c0a041cacdefe438ceae9e2c59c6d3da5300f..c82bdbfa67dda2e95f2c632c9fe20be3fbb67aa4 100644
+--- a/dist/utils/schemaConversion/convertCollectionSchemaToZod.js
++++ b/dist/utils/schemaConversion/convertCollectionSchemaToZod.js
+@@ -1,5 +1,4 @@
+ import { jsonSchemaToZod } from 'json-schema-to-zod';
+-import * as ts from 'typescript';
+ import { z } from 'zod';
+ import { sanitizeJsonSchema } from './sanitizeJsonSchema.js';
+ import { simplifyRelationshipFields } from './simplifyRelationshipFields.js';
+@@ -11,37 +10,18 @@ export const convertCollectionSchemaToZod = (schema)=>{
+         const sanitized = sanitizeJsonSchema(schemaClone);
+         const pointTransformed = transformPointFieldsForMCP(sanitized);
+         const zodSchemaAsString = jsonSchemaToZod(simplifyRelationshipFields(pointTransformed));
+-        // Transpile TypeScript to JavaScript
+-        const transpileResult = ts.transpileModule(zodSchemaAsString, {
+-            compilerOptions: {
+-                module: ts.ModuleKind.CommonJS,
+-                removeComments: true,
+-                strict: false,
+-                target: ts.ScriptTarget.ES2018
+-            }
+-        });
+-        // TypeScript 6 prepends a `"use strict";` directive to the transpiled module
+-        // output (TypeScript 5 did not). Combined with the `return ${output}` wrapper
+-        // below, that becomes `return "use strict"; <schema>`, so the evaluated
+-        // function returns the *string* `"use strict"` instead of the Zod schema, and
+-        // the create/update tools then throw `convertedFields.partial is not a
+-        // function`, aborting MCP tool registration for the entire endpoint.
+-        //
+-        // Strip the directive AND the whitespace that follows it: the transpiled
+-        // output is `"use strict";\n<expr>`, and stripping only the directive leaves
+-        // `return \n<expr>`, where ASI inserts a semicolon after `return` — yielding
+-        // `undefined` and an empty input schema. Consuming the trailing whitespace
+-        // keeps the expression on the `return` line.
+-        const transpiledOutput = transpileResult.outputText.replace(/^\s*['"]use strict['"];?\s*/, '');
++        // simplifyRelationshipFields rewrites every `oneOf` before this point, so
++        // jsonSchemaToZod only emits plain Zod expressions (no TypeScript syntax)
++        // and the result can be evaluated without a transpiler.
+         /**
+      * This Function evaluation is safe because:
+      * 1. The input schema comes from Payload's collection configuration, which is controlled by the application developer
+      * 2. The jsonSchemaToZod library converts JSON Schema to Zod schema definitions, producing only type validation code
+-     * 3. The transpiled output contains only Zod schema definitions (z.string(), z.number(), etc.) - no executable logic
++     * 3. The evaluated expression contains only Zod schema definitions (z.string(), z.number(), etc.) - no executable logic
+      * 4. The resulting Zod schema is used only for parameter validation in MCP tools, not for data processing
+      * 5. No user input or external data is involved in the schema generation process
+      */ // eslint-disable-next-line @typescript-eslint/no-implied-eval
+-        const converted = new Function('z', `return ${transpiledOutput}`)(z);
++        const converted = new Function('z', `return ${zodSchemaAsString}`)(z);
+         // Callers (the create/update tools) rely on the result being a ZodObject —
+         // they spread `.partial().shape`. If conversion produced anything else, fall
+         // back to a permissive object so tool registration can't crash.
+diff --git a/dist/utils/schemaConversion/simplifyRelationshipFields.js b/dist/utils/schemaConversion/simplifyRelationshipFields.js
+index 428f2933493c56abe8e072ac9c25ce21e2a8701f..31e3dbecee2bc77a21e9b8da5401722f462c2e17 100644
+--- a/dist/utils/schemaConversion/simplifyRelationshipFields.js
++++ b/dist/utils/schemaConversion/simplifyRelationshipFields.js
+@@ -1,6 +1,6 @@
+ /**
+- * Recursively processes JSON schema properties to simplify relationship fields
+- * and convert `oneOf` constructs into MCP-friendly schemas.
++ * Recursively processes JSON schemas to simplify relationship fields and
++ * convert `oneOf` constructs into MCP-friendly schemas.
+  *
+  * For create/update validation we only need to accept IDs (string/number),
+  * not populated objects. `$ref` options pointing to full entity definitions
+@@ -12,9 +12,17 @@
+  * `zodToJsonSchema` to emit `{}` and losing all type information in the MCP
+  * tool input schema. `anyOf` instead produces a clean `z.union([...])`.
+  *
++ * Every nested schema is walked (`properties`, `items`, `additionalProperties`,
++ * `patternProperties`, `allOf`, `anyOf`, `$defs`, ...). `json-schema-to-zod`
++ * emits TypeScript-only generics for `oneOf`, so any surviving `oneOf` would
++ * make the generated expression unevaluable without a TypeScript transpiler.
++ *
+  * NOTE: This function must operate on a cloned schema to avoid mutating
+  * the original JSON schema used for tool listing.
+  */ export function simplifyRelationshipFields(schema) {
++    if (Array.isArray(schema)) {
++        return schema.map((item)=>simplifyRelationshipFields(item));
++    }
+     if (!schema || typeof schema !== 'object') {
+         return schema;
+     }
+@@ -23,29 +31,31 @@
+     };
+     if (Array.isArray(processed.oneOf)) {
+         const hasRef = processed.oneOf.some((option)=>option && typeof option === 'object' && '$ref' in option);
+-        if (hasRef) {
+-            const nonRefOptions = processed.oneOf.filter((option)=>!(option && typeof option === 'object' && '$ref' in option)).map((option)=>simplifyRelationshipFields(option));
+-            if (nonRefOptions.length === 1) {
+-                const single = nonRefOptions[0];
+-                delete processed.oneOf;
++        const options = (hasRef ? processed.oneOf.filter((option)=>!(option && typeof option === 'object' && '$ref' in option)) : processed.oneOf).map((option)=>simplifyRelationshipFields(option));
++        delete processed.oneOf;
++        if (!hasRef) {
++            processed.anyOf = options;
++        } else if (options.length === 1) {
++            const single = options[0];
++            if (single && typeof single === 'object' && single.type === 'null') {
++                processed.anyOf = [
++                    { type: ['string', 'number'] },
++                    { type: 'null' }
++                ];
++            } else {
+                 Object.assign(processed, single);
+-            } else if (nonRefOptions.length > 1) {
+-                delete processed.oneOf;
+-                processed.anyOf = nonRefOptions;
+             }
++        } else if (options.length === 0) {
++            processed.type = ['string', 'number'];
+         } else {
+-            processed.anyOf = processed.oneOf.map((option)=>simplifyRelationshipFields(option));
+-            delete processed.oneOf;
++            processed.anyOf = options;
+         }
+     }
+-    if (processed.properties && typeof processed.properties === 'object') {
+-        processed.properties = Object.fromEntries(Object.entries(processed.properties).map(([key, value])=>[
+-                key,
+-                simplifyRelationshipFields(value)
+-            ]));
+-    }
+-    if (processed.items && typeof processed.items === 'object' && !Array.isArray(processed.items)) {
+-        processed.items = simplifyRelationshipFields(processed.items);
++    for (const key of Object.keys(processed)){
++        const value = processed[key];
++        if (value && typeof value === 'object') {
++            processed[key] = simplifyRelationshipFields(value);
++        }
+     }
+     return processed;
+ }
