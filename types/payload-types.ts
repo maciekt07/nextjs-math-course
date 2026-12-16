@@ -626,6 +626,36 @@ export interface PayloadMcpApiKey {
      */
     update?: boolean | null;
   };
+  mediaPublic?: {
+    /**
+     * Allow clients to find media-public.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to update media-public.
+     */
+    update?: boolean | null;
+  };
+  mediaPrivate?: {
+    /**
+     * Allow clients to find media-private.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to update media-private.
+     */
+    update?: boolean | null;
+  };
+  posters?: {
+    /**
+     * Allow clients to find posters.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to update posters.
+     */
+    update?: boolean | null;
+  };
   feedback?: {
     /**
      * Allow clients to find feedback.
@@ -637,6 +667,18 @@ export interface PayloadMcpApiKey {
      * Returns the Markdown/LaTeX/Mermaid/Desmos/callout syntax rules for lesson content. Call before creating or editing lessons.
      */
     getLessonSyntaxGuide?: boolean | null;
+    /**
+     * Upload an image to the public media collection (publicly readable, served from the public CDN). Provide the image as base64 or a data URL. Returns the created media document info. Use for images embedded in published lessons.
+     */
+    uploadMediaPublic?: boolean | null;
+    /**
+     * Upload an image to the private media collection (readable only by learners enrolled in courses whose lessons reference it). Provide the image as base64 or a data URL. Returns the created media document info. Use for images embedded in paid lessons.
+     */
+    uploadMediaPrivate?: boolean | null;
+    /**
+     * Upload a course poster image. The dominant color palette and blurhash are generated automatically. Provide the image as base64 or a data URL. Returns the created poster document info.
+     */
+    uploadPoster?: boolean | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -1178,6 +1220,24 @@ export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
         create?: T;
         update?: T;
       };
+  mediaPublic?:
+    | T
+    | {
+        find?: T;
+        update?: T;
+      };
+  mediaPrivate?:
+    | T
+    | {
+        find?: T;
+        update?: T;
+      };
+  posters?:
+    | T
+    | {
+        find?: T;
+        update?: T;
+      };
   feedback?:
     | T
     | {
@@ -1187,6 +1247,9 @@ export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
     | T
     | {
         getLessonSyntaxGuide?: T;
+        uploadMediaPublic?: T;
+        uploadMediaPrivate?: T;
+        uploadPoster?: T;
       };
   updatedAt?: T;
   createdAt?: T;

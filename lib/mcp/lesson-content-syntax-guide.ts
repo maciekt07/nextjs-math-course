@@ -46,6 +46,11 @@ with custom extensions:
     for an existing public calculator that matches the concept and
     use that URL.
 
+- Images:
+  - Upload with \`uploadMediaPublic\` (free lessons) or \`uploadMediaPrivate\` (paid lessons).
+  - Attach the returned media \`id\` via the lesson's \`uploadImage\` field: \`{ relationTo: "media-public" | "media-private", value: id }\`.
+  - Display with \`![alt text](url)\`, using the exact \`url\` returned by the upload tool.
+
 - Callout blocks:
   :::type{title="Custom Title"} content :::
   - \`type\` must be one of ${formattedBlockTypes}.

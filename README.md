@@ -165,11 +165,11 @@ pnpm qstash:schedules:dev
 
 ### Using MCP Server
 
-The CMS exposes an MCP server for managing `lessons`, `chapters`, `courses`, and `feedback` (with sensitive data redacted)
+The CMS exposes an MCP server for managing `lessons`, `chapters`, `courses`, `feedback` (with sensitive data redacted), and custom tools for uploading media.
 
 **1. Generate an API key**
 
-Go to `/admin` → **MCP → API Keys** → **Create New**, enable the required collections/operations, save, and copy the generated key.
+Go to `/admin` → **MCP → API Keys** → **Create New**, enable the required collections, operations, and tools, save, and copy the generated key.
 
 **2. Connect your MCP client**
 

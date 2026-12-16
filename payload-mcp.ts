@@ -9,6 +9,7 @@ import { reactionOptionsDescription } from "@/lib/constants/reactions";
 import { APP_NAME } from "@/lib/constants/site";
 import { getLessonContentSyntaxGuide } from "@/lib/mcp/lesson-content-syntax-guide";
 import { redactField, redactResponse } from "@/lib/mcp/redact-response";
+import { createUploadMediaTool } from "@/lib/mcp/upload-media";
 
 // https://github.com/payloadcms/payload/issues/17125
 
@@ -24,6 +25,8 @@ const PayloadMCPConfig: MCPPluginConfig = {
         "Prefer read operations first, make the smallest necessary content changes. " +
         "Use `select` parameter to request only the fields needed for the task. " +
         "Prefer the lowest `depth` that completes the task. " +
+        "Use `uploadMediaPublic`, `uploadMediaPrivate`, or `uploadPoster` to upload images, " +
+        "and the media collections' find tools to inspect image metadata. " +
         "You are not allowed to publish or delete content.",
       serverInfo: {
         name: `${APP_NAME} CMS`,
@@ -40,6 +43,29 @@ const PayloadMCPConfig: MCPPluginConfig = {
           content: [{ type: "text", text: getLessonContentSyntaxGuide() }],
         }),
       },
+      createUploadMediaTool({
+        name: "uploadMediaPublic",
+        collection: "media-public",
+        description:
+          "Upload an image to the public media collection (publicly readable, served from the public CDN). " +
+          "Provide the image as base64 or a data URL. Returns the created media document info. " +
+          "Use for images embedded in published lessons.",
+      }),
+      createUploadMediaTool({
+        name: "uploadMediaPrivate",
+        collection: "media-private",
+        description:
+          "Upload an image to the private media collection (readable only by learners enrolled in courses whose lessons reference it). " +
+          "Provide the image as base64 or a data URL. Returns the created media document info. " +
+          "Use for images embedded in paid lessons.",
+      }),
+      createUploadMediaTool({
+        name: "uploadPoster",
+        collection: "posters",
+        description:
+          "Upload a course poster image. The dominant color palette and blurhash are generated automatically. " +
+          "Provide the image as base64 or a data URL. Returns the created poster document info.",
+      }),
     ],
   },
 
@@ -72,6 +98,36 @@ const PayloadMCPConfig: MCPPluginConfig = {
         "Top-level math courses with pricing, description, and computed stats (lessonCount, totalVideoSeconds, etc). " +
         "Use to look up course metadata or update description/title. " +
         "You are not allowed to change the price.",
+      overrideResponse: (response) =>
+        redactResponse(response, [redactField("blurhash", "[omitted]")]),
+    },
+    "media-public": {
+      enabled: { find: true, create: false, update: true, delete: false },
+      description:
+        "Public media collection for image files served from the public CDN. " +
+        "Use findMediaPublic to get image metadata (id, filename, url, alt, dimensions, sizes). " +
+        "Files can only be added with the `uploadMediaPublic` tool. " +
+        "Update is for metadata such as alt text; do not change generated fields.",
+      overrideResponse: (response) =>
+        redactResponse(response, [redactField("blurhash", "[omitted]")]),
+    },
+    "media-private": {
+      enabled: { find: true, create: false, update: true, delete: false },
+      description:
+        "Private media collection for image files that are only accessible to learners enrolled in courses whose lessons reference them. " +
+        "Use findMediaPrivate to get image metadata (id, filename, url, alt, dimensions, sizes). " +
+        "Files can only be added with the `uploadMediaPrivate` tool. " +
+        "Update is for metadata such as alt text; do not change generated fields.",
+      overrideResponse: (response) =>
+        redactResponse(response, [redactField("blurhash", "[omitted]")]),
+    },
+    posters: {
+      enabled: { find: true, create: false, update: true, delete: false },
+      description:
+        "Course poster image collection. Each poster has auto-generated palette and blurhash metadata. " +
+        "Use findPosters to get poster metadata (id, filename, url, alt, palette, dimensions). " +
+        "Files can only be added with the `uploadPoster` tool. " +
+        "Update is for metadata such as alt text; do not change generated fields.",
       overrideResponse: (response) =>
         redactResponse(response, [redactField("blurhash", "[omitted]")]),
     },
